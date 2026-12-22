@@ -15,12 +15,14 @@ PROJECT_APPS = [
 USE_TZ = True
 
 MIDDLEWARE += [  # noqa
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django_cas_ng.middleware.CASMiddleware',
     'wagtail.contrib.redirects.middleware.RedirectMiddleware',
 ]
 
 INSTALLED_APPS += [  # noqa
     'bootstrap4',
+    'debug_toolbar',
     'django_extensions',
 
     'wagtail.contrib.forms',
