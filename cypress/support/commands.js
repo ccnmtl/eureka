@@ -23,3 +23,28 @@
 //
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite("visit", (originalFn, url, options) => { ... })
+
+// Load axe-core into the page under test. Call after cy.visit().
+Cypress.Commands.add('injectAxe', () => {
+    cy.readFile('node_modules/axe-core/axe.min.js', { log: false })
+        .then((source) => {
+            cy.window({ log: false }).then((win) => win.eval(source));
+        });
+});
+
+// Fail the test if axe finds any accessibility violations on the page.
+Cypress.Commands.add('checkA11y', () => {
+    cy.window({ log: false })
+        .then((win) => win.axe.run(win.document))
+        .then(({ violations }) => {
+            const details = violations.map((violation) => {
+                const targets = violation.nodes
+                    .flatMap((node) => node.target)
+                    .join(', ');
+                return `${violation.id}: ${violation.help} (${targets})`;
+            });
+            assert.equal(
+                violations.length, 0,
+                ['accessibility violations', ...details].join('\n'));
+        });
+});
